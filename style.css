@@ -1,42 +1,139 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap');
+
 body {
-    font-family: sans-serif;
+    font-family: 'Roboto', sans-serif;
     text-align: center;
-    background-color: #f0f0f0;
+    background-color: #2c3e50;
+    color: #ecf0f1;
+    margin: 0;
+    padding: 20px;
 }
+
+h1 {
+    font-weight: 300;
+}
+
+#start-tuning {
+    background-color: #3498db;
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    font-size: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+#start-tuning:hover {
+    background-color: #2980b9;
+}
+
 
 #note-display {
-    margin-top: 50px;
+    margin-top: 30px;
     padding: 20px;
-    border: 1px solid #ccc;
-    background-color: #fff;
+    border-radius: 10px;
+    background-color: #34495e;
     display: inline-block;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    min-width: 150px;
 }
 
-#tuning-meter {
+#gauge-container {
     width: 300px;
-    height: 20px;
-    border: 1px solid #ccc;
-    margin: 20px auto;
+    height: 150px;
+    margin: 30px auto;
     position: relative;
 }
 
-#tuning-indicator {
-    width: 2px;
+#gauge {
+    width: 100%;
     height: 100%;
-    background-color: red;
+    border: 10px solid #ecf0f1;
+    border-top-left-radius: 150px;
+    border-top-right-radius: 150px;
+    border-bottom: 0;
+    box-sizing: border-box;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+#needle {
+    width: 2px;
+    height: 140px;
+    background-color: #e74c3c;
     position: absolute;
+    bottom: 0;
     left: 50%;
-    transform: translateX(-50%);
+    transform-origin: bottom;
+    transform: translateX(-50%) rotate(0deg);
+    transition: transform 0.2s ease-in-out;
 }
 
-.in-tune {
-    background-color: green;
+#keyboard {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
+    padding: 10px;
+    background-color: #34495e;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    max-width: 450px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
-.sharp {
-    background-color: orange;
+.white-key {
+    width: 40px;
+    height: 180px;
+    background-color: white;
+    border: 1px solid #333;
+    box-sizing: border-box;
+    border-radius: 0 0 5px 5px;
 }
 
-.flat {
-    background-color: orange;
+.black-key {
+    width: 24px;
+    height: 110px;
+    background-color: black;
+    position: relative;
+    margin: 0 -12px;
+    z-index: 1;
+    border-radius: 0 0 3px 3px;
+}
+
+.key-active {
+    background-color: #27ae60;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+    #gauge-container {
+        width: 200px;
+        height: 100px;
+    }
+
+    #needle {
+        height: 90px;
+    }
+    
+    #keyboard {
+        max-width: 320px;
+    }
+
+    .white-key {
+        width: 30px;
+        height: 120px;
+    }
+
+    .black-key {
+        width: 18px;
+        height: 70px;
+        margin: 0 -9px;
+    }
 }

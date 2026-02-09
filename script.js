@@ -1,6 +1,7 @@
 const noteElement = document.getElementById("note");
-const tuningIndicator = document.getElementById("tuning-indicator");
+const needle = document.getElementById("needle");
 const startButton = document.getElementById("start-tuning");
+const keyboard = document.getElementById("keyboard");
 
 const noteStrings = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
@@ -8,10 +9,10 @@ function getNoteDetails(frequency) {
     const noteNum = 12 * (Math.log(frequency / 440) / Math.log(2));
     const roundedNoteNum = Math.round(noteNum) + 69;
     const octave = Math.floor(roundedNoteNum / 12) -1;
-    const noteName = noteStrings[roundedNoteNum % 12] + octave;
+    const noteName = noteStrings[roundedNoteNum % 12];
     const targetFrequency = 440 * Math.pow(2, (roundedNoteNum - 69) / 12);
     const deviation = frequency - targetFrequency;
-    return { noteName, targetFrequency, deviation };
+    return { noteName, targetFrequency, deviation, roundedNoteNum, octave };
 }
 
 
@@ -31,6 +32,8 @@ startButton.addEventListener("click", () => {
             noteElement.textContent = "Could not access microphone.";
         });
 
+    let lastNote = null;
+
     function detectPitch() {
         const bufferLength = analyser.fftSize;
         const buffer = new Float32Array(bufferLength);
@@ -48,6 +51,13 @@ startButton.addEventListener("click", () => {
         rms = Math.sqrt(rms / bufferLength);
         if (rms < 0.01) { // not enough signal
             noteElement.textContent = '...';
+            if (lastNote) {
+                const lastKey = document.querySelector(`[data-note="${lastNote}"]`);
+                if (lastKey) {
+                    lastKey.classList.remove("key-active");
+                }
+                lastNote = null;
+            }
         } else {
             // Find the best correlation
             for (let offset = 80; offset < 1000; offset++) {
@@ -64,21 +74,46 @@ startButton.addEventListener("click", () => {
             if (best_correlation > 0.9) {
                 const frequency = audioContext.sampleRate / best_offset;
                 const noteDetails = getNoteDetails(frequency);
-                noteElement.textContent = noteDetails.noteName;
+                noteElement.textContent = noteDetails.noteName + noteDetails.octave;
                 const deviation = noteDetails.deviation;
-                const indicatorPosition = 50 + (deviation * 2); // scaling factor
-                tuningIndicator.style.left = `${Math.max(0, Math.min(100, indicatorPosition))}%`;
+                
+                // Rotation logic for the needle
+                const maxDeviation = 10; // Cents
+                const deviationInCents = 1200 * Math.log2(frequency / noteDetails.targetFrequency);
+                const rotation = Math.max(-90, Math.min(90, (deviationInCents / maxDeviation) * 90));
+                needle.style.transform = `translateX(-50%) rotate(${rotation}deg)`;
 
-                if (Math.abs(deviation) < 0.5) {
-                    tuningIndicator.className = "in-tune";
-                } else if (deviation > 0) {
-                    tuningIndicator.className = "sharp";
+                if (Math.abs(deviationInCents) < 5) {
+                    needle.style.backgroundColor = "green";
+                } else if (deviationInCents > 0) {
+                    needle.style.backgroundColor = "orange";
                 } else {
-                    tuningIndicator.className = "flat";
+                    needle.style.backgroundColor = "orange";
+                }
+
+                if (noteDetails.noteName !== lastNote) {
+                    if (lastNote) {
+                        const lastKey = document.querySelector(`[data-note="${lastNote}"]`);
+                        if (lastKey) {
+                            lastKey.classList.remove("key-active");
+                        }
+                    }
+                    const currentKey = document.querySelector(`[data-note="${noteDetails.noteName}"]`);
+                    if (currentKey) {
+                        currentKey.classList.add("key-active");
+                    }
+                    lastNote = noteDetails.noteName;
                 }
 
             } else {
                 noteElement.textContent = '...';
+                 if (lastNote) {
+                    const lastKey = document.querySelector(`[data-note="${lastNote}"]`);
+                    if (lastKey) {
+                        lastKey.classList.remove("key-active");
+                    }
+                    lastNote = null;
+                }
             }
         }
         requestAnimationFrame(detectPitch);
